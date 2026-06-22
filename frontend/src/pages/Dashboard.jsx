@@ -1,18 +1,33 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { useCity } from '../context/CityContext';
 
-const chartData = [
-  { time: '00:00', aqi: 150, pm25: 80 },
-  { time: '04:00', aqi: 180, pm25: 90 },
-  { time: '08:00', aqi: 280, pm25: 140 },
-  { time: '12:00', aqi: 342, pm25: 184 },
-  { time: '16:00', aqi: 290, pm25: 160 },
-  { time: '20:00', aqi: 210, pm25: 110 },
-  { time: '24:00', aqi: 170, pm25: 85 },
-];
+const generateChartData = (cityName, range) => {
+  const points = range === '1D' ? 7 : range === '7D' ? 7 : 15;
+  const labels = range === '1D' ? ['00:00','04:00','08:00','12:00','16:00','20:00','24:00'] : range === '7D' ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : ['1st','3rd','5th','7th','9th','11th','13th','15th','17th','19th','21st','23rd','25th','27th','29th'];
+  
+  const baseAqi = cityName === 'Delhi' ? 300 : cityName === 'Mumbai' ? 150 : cityName === 'Bangalore' ? 80 : 120;
+  
+  return Array.from({ length: points }).map((_, i) => ({
+    time: labels[i] || `T+${i}`,
+    aqi: Math.max(20, Math.floor(baseAqi + Math.sin(i) * 50 + (Math.random() * 40 - 20))),
+    pm25: Math.max(10, Math.floor((baseAqi / 2) + Math.cos(i) * 20 + (Math.random() * 20 - 10)))
+  }));
+};
 
 export default function Dashboard() {
+  const { activeCity, aiData, aiLoading } = useCity();
+  const [timeRange, setTimeRange] = useState('1D');
+  const [chartData, setChartData] = useState([]);
+
+  useEffect(() => {
+    setChartData(generateChartData(activeCity.name, timeRange));
+  }, [activeCity.name, timeRange]);
+
+  const latestAqi = chartData.length > 0 ? chartData[chartData.length - 1].aqi : 0;
+  const latestPm25 = chartData.length > 0 ? chartData[chartData.length - 1].pm25 : 0;
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: { 
@@ -42,11 +57,11 @@ export default function Dashboard() {
             <span className="material-symbols-outlined text-error opacity-70">air</span>
           </div>
           <div className="flex items-end gap-2">
-            <span className="font-data-mono text-data-mono text-[32px] leading-none font-bold text-error">342</span>
+            <span className="font-data-mono text-data-mono text-[32px] leading-none font-bold text-error">{aiData ? aiData.aqi : latestAqi}</span>
             <span className="text-error font-data-mono text-[12px] pb-1 flex items-center"><span className="material-symbols-outlined text-[14px]">arrow_upward</span>12%</span>
           </div>
           <div className="mt-auto h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
-            <div className="h-full bg-error w-[85%] glow-alert"></div>
+            <div className="h-full bg-error glow-alert" style={{ width: `${Math.min(100, (latestAqi / 500) * 100)}%` }}></div>
           </div>
           <div className="absolute -bottom-4 -right-4 opacity-5 pointer-events-none">
             <span className="material-symbols-outlined text-[80px]">warning</span>
@@ -60,7 +75,7 @@ export default function Dashboard() {
             <span className="material-symbols-outlined text-secondary opacity-70">grain</span>
           </div>
           <div className="flex items-end gap-2">
-            <span className="font-data-mono text-data-mono text-[24px] leading-none text-on-surface">184<span className="text-[12px] text-on-surface-variant ml-1">µg/m³</span></span>
+            <span className="font-data-mono text-data-mono text-[24px] leading-none text-on-surface">{latestPm25}<span className="text-[12px] text-on-surface-variant ml-1">µg/m³</span></span>
             <span className="text-secondary font-data-mono text-[12px] pb-1 flex items-center"><span className="material-symbols-outlined text-[14px]">arrow_downward</span>4%</span>
           </div>
           <div className="mt-auto h-8 w-full flex items-end">
@@ -131,9 +146,9 @@ export default function Dashboard() {
               <p className="font-body-md text-body-md text-on-surface-variant mt-1">Multi-pollutant concentration mapping</p>
             </div>
             <div className="flex gap-2">
-              <button className="px-3 py-1 rounded border border-white/10 bg-surface-container-highest text-data-mono font-data-mono text-xs hover:bg-white/10">1D</button>
-              <button className="px-3 py-1 rounded border border-white/10 bg-transparent text-data-mono font-data-mono text-xs hover:bg-white/5">7D</button>
-              <button className="px-3 py-1 rounded border border-white/10 bg-transparent text-data-mono font-data-mono text-xs hover:bg-white/5">30D</button>
+              <button onClick={() => setTimeRange('1D')} className={`px-3 py-1 rounded border border-white/10 text-data-mono font-data-mono text-xs transition-colors ${timeRange === '1D' ? 'bg-surface-container-highest text-white' : 'bg-transparent text-on-surface-variant hover:bg-white/5'}`}>1D</button>
+              <button onClick={() => setTimeRange('7D')} className={`px-3 py-1 rounded border border-white/10 text-data-mono font-data-mono text-xs transition-colors ${timeRange === '7D' ? 'bg-surface-container-highest text-white' : 'bg-transparent text-on-surface-variant hover:bg-white/5'}`}>7D</button>
+              <button onClick={() => setTimeRange('30D')} className={`px-3 py-1 rounded border border-white/10 text-data-mono font-data-mono text-xs transition-colors ${timeRange === '30D' ? 'bg-surface-container-highest text-white' : 'bg-transparent text-on-surface-variant hover:bg-white/5'}`}>30D</button>
             </div>
           </div>
           
@@ -200,33 +215,43 @@ export default function Dashboard() {
           <motion.div variants={itemVariants} className="glass-card rounded-xl p-5 flex flex-col gap-4 flex-grow">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-error">warning</span>
-                <h3 className="font-body-md text-body-md font-bold text-on-surface uppercase tracking-wider text-sm">Recent Alerts</h3>
+                <span className="material-symbols-outlined text-primary">psychology</span>
+                <h3 className="font-body-md text-body-md font-bold text-on-surface uppercase tracking-wider text-sm">Gemini AI Insights</h3>
               </div>
-              <span className="bg-error/20 text-error text-[10px] px-2 py-0.5 rounded-full font-data-mono">2 NEW</span>
+              {aiLoading ? (
+                <span className="bg-surface-container text-on-surface-variant text-[10px] px-2 py-0.5 rounded-full font-data-mono animate-pulse">ANALYZING...</span>
+              ) : (
+                <span className="bg-primary/20 text-primary text-[10px] px-2 py-0.5 rounded-full font-data-mono">LIVE</span>
+              )}
             </div>
+            
             <div className="flex flex-col gap-3 overflow-y-auto max-h-[300px] pr-2 custom-scrollbar">
-              <div className="p-3 rounded bg-surface-container/50 border-l-2 border-error hover:bg-surface-container-high transition-colors cursor-pointer">
-                <div className="flex justify-between items-start mb-1">
-                  <span className="font-data-mono text-[11px] text-error font-bold">CRITICAL HAZARD</span>
-                  <span className="font-data-mono text-[10px] text-on-surface-variant">2m ago</span>
+              {aiData ? (
+                <>
+                  <div className="p-3 rounded bg-surface-container/50 border-l-2 border-primary hover:bg-surface-container-high transition-colors">
+                    <div className="flex justify-between items-start mb-1">
+                      <span className="font-data-mono text-[11px] text-primary font-bold">CITIZEN ADVISORY</span>
+                      <span className="font-data-mono text-[10px] text-on-surface-variant">Now</span>
+                    </div>
+                    <p className="font-body-md text-sm text-on-surface leading-tight">
+                      {aiData.advisories && aiData.advisories.length > 0 ? aiData.advisories[0] : (aiData.advisory || 'No advisory available.')}
+                    </p>
+                  </div>
+                  
+                  {aiData.recommendations && aiData.recommendations.slice(0, 2).map((rec, i) => (
+                    <div key={i} className={`p-3 rounded bg-surface-container/50 border-l-2 ${i === 0 ? 'border-error' : 'border-secondary'} hover:bg-surface-container-high transition-colors`}>
+                      <div className="flex justify-between items-start mb-1">
+                        <span className={`font-data-mono text-[11px] font-bold ${i === 0 ? 'text-error' : 'text-secondary'}`}>ENFORCEMENT REC</span>
+                      </div>
+                      <p className="font-body-md text-sm text-on-surface leading-tight">{rec}</p>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <div className="p-3 text-center text-on-surface-variant font-data-mono text-xs opacity-50 my-auto">
+                  {aiLoading ? 'Gemini 2.5 Flash is analyzing urban data...' : 'No AI data available.'}
                 </div>
-                <p className="font-body-md text-sm text-on-surface leading-tight">Sudden spike in SO2 emissions detected near Refinery Plant B.</p>
-              </div>
-              <div className="p-3 rounded bg-surface-container/50 border-l-2 border-secondary hover:bg-surface-container-high transition-colors cursor-pointer">
-                <div className="flex justify-between items-start mb-1">
-                  <span className="font-data-mono text-[11px] text-secondary font-bold">ANOMALY DETECTED</span>
-                  <span className="font-data-mono text-[10px] text-on-surface-variant">15m ago</span>
-                </div>
-                <p className="font-body-md text-sm text-on-surface leading-tight">Unusual particulate matter pattern approaching city limits.</p>
-              </div>
-              <div className="p-3 rounded bg-surface-container/50 border-l-2 border-outline hover:bg-surface-container-high transition-colors cursor-pointer opacity-70">
-                <div className="flex justify-between items-start mb-1">
-                  <span className="font-data-mono text-[11px] text-outline font-bold">SYSTEM LOG</span>
-                  <span className="font-data-mono text-[10px] text-on-surface-variant">1h ago</span>
-                </div>
-                <p className="font-body-md text-sm text-on-surface leading-tight">Sensor calibration completed for Node Alpha-7.</p>
-              </div>
+              )}
             </div>
           </motion.div>
         </div>
