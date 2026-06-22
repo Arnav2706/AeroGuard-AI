@@ -14,6 +14,11 @@ __pycache__/
 venv/
 env/
 .env
+*.env
+key.json
+backend/key.json
+secrets.json
+api_keys.json
 
 # MacOS
 .DS_Store
