@@ -1,7 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import { useCity } from '../context/CityContext';
 
 export default function Forecast() {
+  const { activeCity, aiData, aiLoading } = useCity();
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: { 
@@ -15,19 +19,30 @@ export default function Forecast() {
     visible: { opacity: 1, y: 0 }
   };
 
+  const baseAqi = aiData && aiData.aqi ? aiData.aqi : (activeCity.name === 'Delhi' ? 250 : activeCity.name === 'Mumbai' ? 120 : activeCity.name === 'Bengaluru' ? 80 : 150);
+  
+  const forecastData = [
+    { day: 'Today', aqi: baseAqi },
+    { day: '+24h', aqi: aiData && aiData.predictions ? aiData.predictions['24h'] : Math.floor(baseAqi * 1.1) },
+    { day: '+48h', aqi: aiData && aiData.predictions ? aiData.predictions['48h'] : Math.floor(baseAqi * 1.3) },
+    { day: '+72h', aqi: aiData && aiData.predictions ? aiData.predictions['72h'] : Math.floor(baseAqi * 1.5) },
+    { day: '+96h', aqi: aiData && aiData.predictions ? Math.floor(aiData.predictions['72h'] * 1.1) : Math.floor(baseAqi * 1.4) },
+    { day: '+120h', aqi: aiData && aiData.predictions ? Math.floor(aiData.predictions['72h'] * 1.05) : Math.floor(baseAqi * 1.2) },
+  ];
+
   return (
     <motion.div 
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="flex flex-col gap-6 w-full"
+      className="flex flex-col gap-6 w-full mt-4"
     >
       {/* Page Header */}
       <motion.div variants={itemVariants} className="mb-8 flex items-end justify-between">
         <div>
           <h2 className="font-headline-lg-mobile md:font-headline-lg text-[24px] md:text-[32px] font-bold text-on-surface flex items-center gap-3">
             <span className="material-symbols-outlined text-primary text-[32px]">online_prediction</span>
-            Predictive Analytics
+            Predictive Analytics - {activeCity.name}
           </h2>
           <p className="font-body-md text-body-md text-on-surface-variant mt-1 max-w-2xl">
             AI-driven AQI forecasting utilizing meteorological data, historical trends, and real-time sensor fusion.
@@ -56,11 +71,11 @@ export default function Forecast() {
             </div>
           </div>
           <div className="flex items-end gap-4">
-            <div className="font-display-lg text-display-lg text-on-surface tracking-tighter">85</div>
+            <div className="font-display-lg text-display-lg text-on-surface tracking-tighter">{forecastData[1].aqi}</div>
             <div className="mb-2">
               <span className="font-label-caps text-label-caps text-secondary block">Moderate</span>
               <div className="w-full h-1 bg-surface-container-high rounded-full mt-1 overflow-hidden min-w-[80px]">
-                <div className="h-full bg-secondary w-[45%] rounded-full shadow-[0_0_10px_rgba(93,230,255,0.8)]"></div>
+                <div className="h-full bg-secondary rounded-full shadow-[0_0_10px_rgba(93,230,255,0.8)]" style={{ width: `${Math.min(100, (forecastData[1].aqi / 500) * 100)}%` }}></div>
               </div>
             </div>
           </div>
@@ -84,11 +99,11 @@ export default function Forecast() {
             </div>
           </div>
           <div className="flex items-end gap-4">
-            <div className="font-display-lg text-display-lg text-on-surface tracking-tighter">142</div>
+            <div className="font-display-lg text-display-lg text-on-surface tracking-tighter">{forecastData[2].aqi}</div>
             <div className="mb-2">
               <span className="font-label-caps text-label-caps text-error block">Unhealthy</span>
               <div className="w-full h-1 bg-surface-container-high rounded-full mt-1 overflow-hidden min-w-[80px]">
-                <div className="h-full bg-error w-[75%] rounded-full shadow-[0_0_10px_rgba(255,180,171,0.8)]"></div>
+                <div className="h-full bg-error rounded-full shadow-[0_0_10px_rgba(255,180,171,0.8)]" style={{ width: `${Math.min(100, (forecastData[2].aqi / 500) * 100)}%` }}></div>
               </div>
             </div>
           </div>
@@ -112,11 +127,11 @@ export default function Forecast() {
             </div>
           </div>
           <div className="flex items-end gap-4">
-            <div className="font-display-lg text-display-lg text-error tracking-tighter drop-shadow-[0_0_8px_rgba(255,180,171,0.4)]">210</div>
+            <div className="font-display-lg text-display-lg text-error tracking-tighter drop-shadow-[0_0_8px_rgba(255,180,171,0.4)]">{forecastData[3].aqi}</div>
             <div className="mb-2">
               <span className="font-label-caps text-label-caps text-error block font-bold">Hazardous</span>
               <div className="w-full h-1 bg-surface-container-high rounded-full mt-1 overflow-hidden min-w-[80px]">
-                <div className="h-full bg-error w-[95%] rounded-full shadow-[0_0_10px_rgba(255,180,171,1)]"></div>
+                <div className="h-full bg-error rounded-full shadow-[0_0_10px_rgba(255,180,171,1)]" style={{ width: `${Math.min(100, (forecastData[3].aqi / 500) * 100)}%` }}></div>
               </div>
             </div>
           </div>
@@ -146,27 +161,20 @@ export default function Forecast() {
               </div>
             </div>
           </div>
-          <div className="flex-1 w-full relative rounded-lg border border-white/5 overflow-hidden flex flex-col justify-end pb-8 pl-8 pt-4">
-            <div className="absolute left-2 top-4 bottom-8 flex flex-col justify-between font-data-mono text-data-mono text-outline-variant text-xs">
-              <span>300</span><span>200</span><span>100</span><span>0</span>
-            </div>
-            <div className="absolute bottom-2 left-8 right-4 flex justify-between font-data-mono text-data-mono text-outline-variant text-xs">
-              <span>Today</span><span>+24h</span><span>+48h</span><span>+72h</span><span>+96h</span><span>+120h</span>
-            </div>
-            <div className="relative w-full h-[85%] border-l border-b border-white/10">
-              <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-                <polygon fill="rgba(137, 206, 255, 0.05)" points="0,70 20,65 40,40 60,30 80,20 100,10 100,40 80,50 60,60 40,75 20,80 0,85" stroke="rgba(137, 206, 255, 0.1)" strokeWidth="0.5"></polygon>
-                <path className="text-primary drop-shadow-[0_0_5px_rgba(137,206,255,0.8)]" d="M0,77 Q20,72 40,57 T80,35 T100,25" fill="none" stroke="currentColor" strokeWidth="1.5"></path>
-                <path className="text-outline-variant" d="M-20,90 Q-10,85 0,77" fill="none" stroke="currentColor" strokeDasharray="2 2" strokeWidth="1"></path>
-                <circle className="text-primary" cx="0" cy="77" fill="currentColor" r="2"></circle>
-                <circle className="text-primary" cx="40" cy="57" fill="currentColor" r="1.5"></circle>
-                <circle className="text-primary" cx="80" cy="35" fill="currentColor" r="1.5"></circle>
-                <circle className="text-error drop-shadow-[0_0_5px_rgba(255,180,171,1)]" cx="100" cy="25" fill="currentColor" r="1.5"></circle>
-              </svg>
-              <div className="absolute top-[30%] left-0 w-full h-[1px] border-t border-error/30 border-dashed flex items-center">
-                <span className="absolute right-2 -top-4 font-label-caps text-label-caps text-error/70">Critical Threshold (AQI 200)</span>
-              </div>
-            </div>
+          <div className="flex-1 w-full relative rounded-lg border border-white/5 overflow-hidden flex flex-col justify-end pb-4 pt-4 mt-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={forecastData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#333539" vertical={false} />
+                <XAxis dataKey="day" stroke="#bec8d2" fontSize={10} tickLine={false} axisLine={false} />
+                <YAxis stroke="#bec8d2" fontSize={10} tickLine={false} axisLine={false} />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: '#1e2024', borderColor: '#333539', borderRadius: '8px' }}
+                  itemStyle={{ fontFamily: 'JetBrains Mono', fontSize: '12px' }}
+                />
+                <ReferenceLine y={200} stroke="#ffb4ab" strokeDasharray="3 3" label={{ position: 'top', value: 'Critical Threshold (AQI 200)', fill: '#ffb4ab', fontSize: 10, fontFamily: 'JetBrains Mono' }} />
+                <Line type="monotone" dataKey="aqi" stroke="#89ceff" strokeWidth={3} dot={{ r: 4, fill: '#89ceff', strokeWidth: 0 }} activeDot={{ r: 6, fill: '#89ceff', strokeWidth: 0 }} animationDuration={1500} />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
@@ -179,18 +187,41 @@ export default function Forecast() {
             <h3 className="font-body-md text-body-md font-semibold text-on-surface">AI Risk Analysis</h3>
           </div>
           <div className="flex-1 space-y-4 overflow-y-auto pr-2 custom-scrollbar">
-            <div className="relative pl-4 border-l-2 border-primary/50">
-              <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(137,206,255,0.8)]"></div>
-              <p className="font-body-md text-body-md text-on-surface-variant text-sm leading-relaxed">
-                <strong className="text-on-surface font-medium">Inversion Layer Formation:</strong> Probability of thermal inversion has increased to <span className="font-data-mono text-primary">82%</span> starting T+36h.
-              </p>
-            </div>
-            <div className="relative pl-4 border-l-2 border-error/50">
-              <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-error shadow-[0_0_8px_rgba(255,180,171,0.8)]"></div>
-              <p className="font-body-md text-body-md text-on-surface-variant text-sm leading-relaxed">
-                <strong className="text-error font-medium">Stagnation Event:</strong> Wind speeds projected to drop below 2m/s by T+48h.
-              </p>
-            </div>
+            {aiLoading ? (
+              <div className="text-center text-on-surface-variant font-data-mono text-sm mt-8 animate-pulse">Running Meteorological Projection...</div>
+            ) : aiData && aiData.recommendations ? (
+              <>
+                <div className="relative pl-4 border-l-2 border-primary/50">
+                  <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(137,206,255,0.8)]"></div>
+                  <p className="font-body-md text-body-md text-on-surface-variant text-sm leading-relaxed">
+                    <strong className="text-on-surface font-medium">Gemini AI Observation:</strong> {aiData.recommendations[0]}
+                  </p>
+                </div>
+                {aiData.recommendations[1] && (
+                  <div className="relative pl-4 border-l-2 border-error/50">
+                    <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-error shadow-[0_0_8px_rgba(255,180,171,0.8)]"></div>
+                    <p className="font-body-md text-body-md text-on-surface-variant text-sm leading-relaxed">
+                      <strong className="text-error font-medium">Critical Action:</strong> {aiData.recommendations[1]}
+                    </p>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="relative pl-4 border-l-2 border-primary/50">
+                  <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(137,206,255,0.8)]"></div>
+                  <p className="font-body-md text-body-md text-on-surface-variant text-sm leading-relaxed">
+                    <strong className="text-on-surface font-medium">Inversion Layer Formation:</strong> Probability of thermal inversion has increased to <span className="font-data-mono text-primary">82%</span> starting T+36h.
+                  </p>
+                </div>
+                <div className="relative pl-4 border-l-2 border-error/50">
+                  <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-error shadow-[0_0_8px_rgba(255,180,171,0.8)]"></div>
+                  <p className="font-body-md text-body-md text-on-surface-variant text-sm leading-relaxed">
+                    <strong className="text-error font-medium">Stagnation Event:</strong> Wind speeds projected to drop below 2m/s by T+48h.
+                  </p>
+                </div>
+              </>
+            )}
           </div>
           <button className="w-full mt-6 py-2 px-4 rounded border border-white/10 hover:bg-white/5 transition-colors text-on-surface font-label-caps text-label-caps flex items-center justify-center gap-2">
             <span className="material-symbols-outlined text-[16px]">tune</span>
