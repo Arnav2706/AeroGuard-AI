@@ -1,7 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useCity } from '../context/CityContext';
 
 export default function LiveMonitor() {
+  const { activeCity } = useCity();
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: { 
@@ -14,6 +17,8 @@ export default function LiveMonitor() {
     hidden: { opacity: 0, y: 20 },
     visible: { opacity: 1, y: 0 }
   };
+
+  const baseAqi = activeCity.name === 'Delhi' ? 342 : activeCity.name === 'Mumbai' ? 165 : activeCity.name === 'Bengaluru' ? 82 : 120;
 
   return (
     <motion.div 
@@ -29,8 +34,8 @@ export default function LiveMonitor() {
             <span className="w-2 h-2 rounded-full bg-error animate-ping"></span>
             <span className="font-label-caps text-label-caps text-error tracking-widest uppercase">Live Telemetry Active</span>
           </div>
-          <h2 className="font-display-lg text-[32px] md:text-[48px] font-bold text-on-surface">Sector 7 Alpha</h2>
-          <p className="font-data-mono text-data-mono text-on-surface-variant mt-2">Node ID: NDLS-AQ-8892 • Elev: 215m • Last sync: <span className="text-primary">Just now</span></p>
+          <h2 className="font-display-lg text-[32px] md:text-[48px] font-bold text-on-surface">{activeCity.name} Central</h2>
+          <p className="font-data-mono text-data-mono text-on-surface-variant mt-2">Node ID: {activeCity.name.substring(0,3).toUpperCase()}-AQ-8892 • Elev: 215m • Last sync: <span className="text-primary">Just now</span></p>
         </div>
         <div className="glass-card rounded-xl p-4 flex items-center gap-6 bg-surface-container/50">
           <div>
@@ -62,24 +67,24 @@ export default function LiveMonitor() {
               <circle className="drop-shadow-[0_0_8px_rgba(255,180,171,0.8)]" cx="50" cy="50" fill="none" r="45" stroke="#ffb4ab" strokeDasharray="180 283" strokeDashoffset="0" strokeWidth="4"></circle>
             </svg>
             <div className="text-center z-10 flex flex-col items-center">
-              <span className="font-display-lg text-[72px] font-bold text-error leading-none drop-shadow-[0_0_12px_rgba(255,180,171,0.4)]">342</span>
-              <span className="font-label-caps text-label-caps text-error bg-error/10 px-3 py-1 rounded-full mt-2 border border-error/20 uppercase tracking-widest">Severe</span>
+              <span className="font-display-lg text-[72px] font-bold text-error leading-none drop-shadow-[0_0_12px_rgba(255,180,171,0.4)]">{baseAqi}</span>
+              <span className="font-label-caps text-label-caps text-error bg-error/10 px-3 py-1 rounded-full mt-2 border border-error/20 uppercase tracking-widest">{baseAqi > 200 ? 'Severe' : baseAqi > 100 ? 'Poor' : 'Moderate'}</span>
             </div>
           </div>
           <div className="w-full mt-8 flex justify-between items-center px-4">
             <div className="text-center">
               <p className="font-label-caps text-label-caps text-on-surface-variant">MIN</p>
-              <p className="font-data-mono text-data-mono text-on-surface">185</p>
+              <p className="font-data-mono text-data-mono text-on-surface">{Math.max(0, baseAqi - 50)}</p>
             </div>
             <div className="w-px h-6 bg-white/10"></div>
             <div className="text-center">
               <p className="font-label-caps text-label-caps text-on-surface-variant">AVG</p>
-              <p className="font-data-mono text-data-mono text-on-surface">264</p>
+              <p className="font-data-mono text-data-mono text-on-surface">{Math.max(0, baseAqi - 20)}</p>
             </div>
             <div className="w-px h-6 bg-white/10"></div>
             <div className="text-center">
               <p className="font-label-caps text-label-caps text-on-surface-variant">MAX</p>
-              <p className="font-data-mono text-data-mono text-on-surface">342</p>
+              <p className="font-data-mono text-data-mono text-on-surface">{baseAqi + 15}</p>
             </div>
           </div>
         </div>
@@ -95,7 +100,7 @@ export default function LiveMonitor() {
               <div className="absolute right-0 top-0 w-16 h-16 bg-error/10 blur-[20px] rounded-full group-hover:bg-error/20 transition-all"></div>
               <p className="font-label-caps text-label-caps text-on-surface-variant mb-1">PM2.5</p>
               <div className="flex items-baseline gap-1 mt-auto">
-                <span className="font-data-mono text-2xl font-bold text-error">215</span>
+                <span className="font-data-mono text-2xl font-bold text-error">{Math.floor(baseAqi * 0.6)}</span>
                 <span className="font-label-caps text-[10px] text-on-surface-variant/50">µg/m³</span>
               </div>
               <div className="w-full h-1 bg-surface-container-high rounded-full mt-3 overflow-hidden">
@@ -107,7 +112,7 @@ export default function LiveMonitor() {
               <div className="absolute right-0 top-0 w-16 h-16 bg-error/5 blur-[20px] rounded-full"></div>
               <p className="font-label-caps text-label-caps text-on-surface-variant mb-1">PM10</p>
               <div className="flex items-baseline gap-1 mt-auto">
-                <span className="font-data-mono text-2xl font-bold text-error">310</span>
+                <span className="font-data-mono text-2xl font-bold text-error">{Math.floor(baseAqi * 0.9)}</span>
                 <span className="font-label-caps text-[10px] text-on-surface-variant/50">µg/m³</span>
               </div>
               <div className="w-full h-1 bg-surface-container-high rounded-full mt-3 overflow-hidden">
@@ -217,11 +222,11 @@ export default function LiveMonitor() {
           <div className="space-y-4">
             <div className="flex justify-between items-center border-b border-white/5 pb-2">
               <span className="font-label-caps text-label-caps text-on-surface-variant">SENSOR HUB</span>
-              <span className="font-data-mono text-data-mono text-on-surface">NDLS-Alpha-01</span>
+              <span className="font-data-mono text-data-mono text-on-surface">{activeCity.name.substring(0,3).toUpperCase()}-Alpha-01</span>
             </div>
             <div className="flex justify-between items-center border-b border-white/5 pb-2">
               <span className="font-label-caps text-label-caps text-on-surface-variant">COORDINATES</span>
-              <span className="font-data-mono text-data-mono text-on-surface">28.6139° N, 77.2090° E</span>
+              <span className="font-data-mono text-data-mono text-on-surface">{activeCity.lat.toFixed(4)}° N, {activeCity.lng.toFixed(4)}° E</span>
             </div>
             <div className="flex justify-between items-center border-b border-white/5 pb-2">
               <span className="font-label-caps text-label-caps text-on-surface-variant">NETWORK STATUS</span>

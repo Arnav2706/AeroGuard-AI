@@ -49,20 +49,20 @@ export default function DigitalTwin() {
                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-error glow-critical shadow-[0_0_15px_#ffb4ab]"></div>
                 <div className="flex justify-between items-start ml-2">
                   <div>
-                    <div className="font-data-mono text-data-mono text-error font-bold">Sector 7A - Industrial</div>
+                    <div className="font-data-mono text-data-mono text-error font-bold">{activeCity.name} Industrial Hub</div>
                     <div className="font-body-md text-[12px] text-on-surface-variant mt-1">PM2.5 spike detected</div>
                   </div>
-                  <span className="font-data-mono text-[14px] text-error">AQI 450</span>
+                  <span className="font-data-mono text-[14px] text-error">AQI {activeCity.name === 'Delhi' ? 450 : activeCity.name === 'Mumbai' ? 220 : 180}</span>
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-surface-container-low/50 border border-yellow-500/30 relative overflow-hidden group hover:bg-surface-container transition-colors cursor-pointer">
                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-yellow-500 glow-warning shadow-[0_0_15px_#F59E0B]"></div>
                 <div className="flex justify-between items-start ml-2">
                   <div>
-                    <div className="font-data-mono text-data-mono text-yellow-500 font-bold">Connaught Place</div>
+                    <div className="font-data-mono text-data-mono text-yellow-500 font-bold">{activeCity.name} City Center</div>
                     <div className="font-body-md text-[12px] text-on-surface-variant mt-1">Traffic density anomaly</div>
                   </div>
-                  <span className="font-data-mono text-[14px] text-yellow-500">AQI 210</span>
+                  <span className="font-data-mono text-[14px] text-yellow-500">AQI {activeCity.name === 'Delhi' ? 210 : activeCity.name === 'Mumbai' ? 160 : 140}</span>
                 </div>
               </div>
             </div>
@@ -90,10 +90,10 @@ export default function DigitalTwin() {
             <div className="mb-6">
               <div className="flex justify-between items-end mb-2">
                 <span className="font-label-caps text-label-caps text-outline uppercase">Traffic Flow Index</span>
-                <span className="font-data-mono text-[24px] text-primary font-bold">78<span className="text-[14px] text-outline">%</span></span>
+                <span className="font-data-mono text-[24px] text-primary font-bold">{activeCity.name === 'Bengaluru' ? 98 : activeCity.name === 'Mumbai' ? 85 : 78}<span className="text-[14px] text-outline">%</span></span>
               </div>
               <div className="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
-                <div className="h-full bg-primary rounded-full relative" style={{ width: '78%' }}>
+                <div className="h-full bg-primary rounded-full relative" style={{ width: `${activeCity.name === 'Bengaluru' ? 98 : activeCity.name === 'Mumbai' ? 85 : 78}%` }}>
                   <div className="absolute right-0 top-0 bottom-0 w-4 bg-white/50 blur-[2px]"></div>
                 </div>
               </div>
@@ -108,7 +108,7 @@ export default function DigitalTwin() {
                 <span className="font-label-caps text-label-caps text-outline uppercase">Wind Corridor Blockage</span>
                 <div className="flex items-center gap-1 text-error">
                   <span className="material-symbols-outlined text-[16px]">trending_up</span>
-                  <span className="font-data-mono text-[14px] font-bold">+12%</span>
+                  <span className="font-data-mono text-[14px] font-bold">+{activeCity.name === 'Mumbai' ? 24 : 12}%</span>
                 </div>
               </div>
               <div className="flex items-center gap-4 bg-surface-container-low/50 p-3 rounded-lg border border-white/5">
@@ -120,7 +120,7 @@ export default function DigitalTwin() {
                   <span className="font-data-mono text-[12px] text-on-surface font-bold z-10">High</span>
                 </div>
                 <div className="flex-1">
-                  <p className="font-body-md text-[12px] text-on-surface-variant leading-tight">New commercial developments in Sector 4 are reducing natural dispersion by 12%.</p>
+                  <p className="font-body-md text-[12px] text-on-surface-variant leading-tight">New commercial developments in {activeCity.name} Central are reducing natural dispersion.</p>
                 </div>
               </div>
             </div>
