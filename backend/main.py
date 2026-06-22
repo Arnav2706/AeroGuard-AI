@@ -25,7 +25,7 @@ class ChatRequest(BaseModel):
 
 @app.get("/")
 def read_root():
-    return {"status": "ok", "message": "AeroGuard AI API Hackathon Edition is running"}
+    return {"status": "ok", "message": "AeroGuard AI API is running"}
 
 @app.get("/health")
 def health_check():
