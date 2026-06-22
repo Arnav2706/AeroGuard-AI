@@ -15,6 +15,34 @@ const CityContext = createContext();
 
 export function CityProvider({ children }) {
   const [activeCity, setActiveCity] = useState(CITIES[0]);
+  const [language, setLanguage] = useState('English');
+  const [aiData, setAiData] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState(null);
+
+  const fetchAiData = async (cityName) => {
+    setAiLoading(true);
+    setAiError(null);
+    try {
+      const res = await fetch(`http://localhost:8000/api/analyze/${cityName.toLowerCase()}?language=${language}`);
+      if (!res.ok) throw new Error('Network response was not ok');
+      const json = await res.json();
+      if (json.status === 'success') {
+        setAiData(json.data);
+      } else {
+        throw new Error(json.message);
+      }
+    } catch (err) {
+      console.error("Failed to fetch AI data:", err);
+      setAiError(err.message);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchAiData(activeCity.name);
+  }, [activeCity.name, language]);
 
   const setCityById = (id) => {
     const city = CITIES.find(c => c.id === id);
@@ -24,7 +52,7 @@ export function CityProvider({ children }) {
   };
 
   return (
-    <CityContext.Provider value={{ activeCity, setActiveCity: setCityById, cities: CITIES }}>
+    <CityContext.Provider value={{ activeCity, setActiveCity: setCityById, cities: CITIES, aiData, aiLoading, aiError, language, setLanguage, fetchAiData }}>
       {children}
     </CityContext.Provider>
   );
