@@ -30,6 +30,46 @@ export default function Heatmap() {
 
   const center = [activeCity.lat, activeCity.lng];
 
+  const cityHotspots = {
+    'delhi': [
+      { name: 'Okhla Industrial Area', aqi: 412, trend: 'trending_up', status: 'HAZARDOUS', color: 'error', stroke: '#ffb4ab' },
+      { name: 'Anand Vihar', aqi: 385, trend: 'trending_flat', status: 'VERY POOR', color: 'error-container', stroke: '#ffdad6' },
+      { name: 'Punjabi Bagh', aqi: 294, trend: 'trending_down', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' }
+    ],
+    'mumbai': [
+      { name: 'Bandra Kurla Complex', aqi: 320, trend: 'trending_up', status: 'VERY POOR', color: 'error-container', stroke: '#ffdad6' },
+      { name: 'Andheri East', aqi: 280, trend: 'trending_flat', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' },
+      { name: 'Navi Mumbai', aqi: 210, trend: 'trending_down', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' }
+    ],
+    'bangalore': [
+      { name: 'Whitefield', aqi: 240, trend: 'trending_up', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' },
+      { name: 'Electronic City', aqi: 195, trend: 'trending_flat', status: 'MODERATE', color: 'primary', stroke: '#89ceff' },
+      { name: 'Silk Board', aqi: 180, trend: 'trending_down', status: 'MODERATE', color: 'primary', stroke: '#89ceff' }
+    ],
+    'chennai': [
+      { name: 'Manali', aqi: 310, trend: 'trending_up', status: 'VERY POOR', color: 'error-container', stroke: '#ffdad6' },
+      { name: 'Guindy', aqi: 240, trend: 'trending_flat', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' },
+      { name: 'Velachery', aqi: 190, trend: 'trending_down', status: 'MODERATE', color: 'primary', stroke: '#89ceff' }
+    ],
+    'kolkata': [
+      { name: 'Howrah', aqi: 350, trend: 'trending_up', status: 'VERY POOR', color: 'error-container', stroke: '#ffdad6' },
+      { name: 'Salt Lake', aqi: 260, trend: 'trending_flat', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' },
+      { name: 'Park Street', aqi: 220, trend: 'trending_down', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' }
+    ],
+    'hyderabad': [
+      { name: 'Sanathnagar', aqi: 270, trend: 'trending_up', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' },
+      { name: 'HITEC City', aqi: 210, trend: 'trending_flat', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' },
+      { name: 'Secunderabad', aqi: 180, trend: 'trending_down', status: 'MODERATE', color: 'primary', stroke: '#89ceff' }
+    ],
+    'pune': [
+      { name: 'Hinjewadi', aqi: 280, trend: 'trending_up', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' },
+      { name: 'Pimpri Chinchwad', aqi: 250, trend: 'trending_flat', status: 'POOR', color: 'secondary-container', stroke: '#00cbe6' },
+      { name: 'Hadapsar', aqi: 200, trend: 'trending_down', status: 'MODERATE', color: 'primary', stroke: '#89ceff' }
+    ]
+  };
+
+  const currentHotspots = cityHotspots[activeCity.id] || cityHotspots['delhi'];
+
   return (
     <div className="relative w-full h-[calc(100vh-64px)] overflow-hidden rounded-xl border border-white/10 mt-4">
       
@@ -61,59 +101,27 @@ export default function Heatmap() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <motion.div variants={itemVariants} className="p-4 rounded-lg bg-surface-variant/30 border border-error/20 relative overflow-hidden group">
-            <div className="absolute left-0 top-0 bottom-0 w-1 bg-error shadow-[0_0_10px_theme(colors.error)]"></div>
-            <div className="flex justify-between items-start mb-2">
-              <span className="font-body-md text-body-md font-medium text-on-surface pl-2">Okhla Industrial Area</span>
-              <span className="font-data-mono text-data-mono text-error font-bold flex items-center gap-1">
-                412 <span className="material-symbols-outlined text-sm">trending_up</span>
-              </span>
-            </div>
-            <div className="pl-2 flex justify-between items-center">
-              <span className="font-label-caps text-label-caps text-on-surface-variant">AQI · HAZARDOUS</span>
-              <div className="w-16 h-4 opacity-70">
-                <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 20">
-                  <path d="M0,15 L20,12 L40,18 L60,8 L80,10 L100,2" fill="none" stroke="#ffb4ab" strokeWidth="2"></path>
-                </svg>
+          {currentHotspots.map((hotspot, idx) => (
+            <motion.div key={idx} variants={itemVariants} className={`p-4 rounded-lg bg-surface-variant/30 border border-${hotspot.color}/20 relative overflow-hidden group`}>
+              <div className={`absolute left-0 top-0 bottom-0 w-1 bg-${hotspot.color} shadow-[0_0_10px_theme(colors.${hotspot.color})]`}></div>
+              <div className="flex justify-between items-start mb-2">
+                <span className="font-body-md text-body-md font-medium text-on-surface pl-2">{hotspot.name}</span>
+                <span className={`font-data-mono text-data-mono text-${hotspot.color} font-bold flex items-center gap-1`}>
+                  {hotspot.aqi} <span className="material-symbols-outlined text-sm">{hotspot.trend}</span>
+                </span>
               </div>
-            </div>
-          </motion.div>
-
-          <motion.div variants={itemVariants} className="p-4 rounded-lg bg-surface-variant/30 border border-error-container/20 relative overflow-hidden">
-            <div className="absolute left-0 top-0 bottom-0 w-1 bg-error-container shadow-[0_0_10px_theme(colors.error-container)]"></div>
-            <div className="flex justify-between items-start mb-2">
-              <span className="font-body-md text-body-md font-medium text-on-surface pl-2">Anand Vihar</span>
-              <span className="font-data-mono text-data-mono text-error-container font-bold flex items-center gap-1">
-                385 <span className="material-symbols-outlined text-sm">trending_flat</span>
-              </span>
-            </div>
-            <div className="pl-2 flex justify-between items-center">
-              <span className="font-label-caps text-label-caps text-on-surface-variant">AQI · VERY POOR</span>
-              <div className="w-16 h-4 opacity-70">
-                <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 20">
-                  <path d="M0,10 L20,12 L40,8 L60,10 L80,6 L100,8" fill="none" stroke="#ffdad6" strokeWidth="2"></path>
-                </svg>
+              <div className="pl-2 flex justify-between items-center">
+                <span className="font-label-caps text-label-caps text-on-surface-variant">AQI · {hotspot.status}</span>
+                <div className="w-16 h-4 opacity-70">
+                  <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 20">
+                    {idx === 0 && <path d="M0,15 L20,12 L40,18 L60,8 L80,10 L100,2" fill="none" stroke={hotspot.stroke} strokeWidth="2"></path>}
+                    {idx === 1 && <path d="M0,10 L20,12 L40,8 L60,10 L80,6 L100,8" fill="none" stroke={hotspot.stroke} strokeWidth="2"></path>}
+                    {idx === 2 && <path d="M0,5 L20,15 L40,12 L60,18 L80,15 L100,20" fill="none" stroke={hotspot.stroke} strokeWidth="2"></path>}
+                  </svg>
+                </div>
               </div>
-            </div>
-          </motion.div>
-
-          <motion.div variants={itemVariants} className="p-4 rounded-lg bg-surface-variant/30 border border-secondary-container/20 relative overflow-hidden">
-            <div className="absolute left-0 top-0 bottom-0 w-1 bg-secondary-container shadow-[0_0_10px_theme(colors.secondary-container)]"></div>
-            <div className="flex justify-between items-start mb-2">
-              <span className="font-body-md text-body-md font-medium text-on-surface pl-2">Punjabi Bagh</span>
-              <span className="font-data-mono text-data-mono text-secondary-container font-bold flex items-center gap-1">
-                294 <span className="material-symbols-outlined text-sm">trending_down</span>
-              </span>
-            </div>
-            <div className="pl-2 flex justify-between items-center">
-              <span className="font-label-caps text-label-caps text-on-surface-variant">AQI · POOR</span>
-              <div className="w-16 h-4 opacity-70">
-                <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 20">
-                  <path d="M0,5 L20,15 L40,12 L60,18 L80,15 L100,20" fill="none" stroke="#00cbe6" strokeWidth="2"></path>
-                </svg>
-              </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          ))}
         </div>
         <button className="mt-2 text-primary hover:text-primary-fixed transition-colors font-label-caps text-label-caps uppercase tracking-widest text-center w-full">
           View All Hotspots

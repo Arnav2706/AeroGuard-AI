@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { useCity } from '../context/CityContext';
 
 export default function SourceAttribution() {
+  const { activeCity, aiData, aiLoading, fetchAiData } = useCity();
+  const [timeRange, setTimeRange] = useState('30D');
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: { 
@@ -15,6 +20,29 @@ export default function SourceAttribution() {
     visible: { opacity: 1, y: 0 }
   };
 
+  // Generate dynamic data based on city
+  const baseTraffic = aiData && aiData.attribution ? aiData.attribution.Traffic : (activeCity.name === 'Mumbai' ? 55 : activeCity.name === 'Bengaluru' ? 60 : 45);
+  const baseIndustry = aiData && aiData.attribution ? aiData.attribution.Industrial : (activeCity.name === 'Chennai' ? 40 : activeCity.name === 'Kolkata' ? 35 : 15);
+  const baseConstruction = aiData && aiData.attribution ? aiData.attribution.Construction : (activeCity.name === 'Delhi' ? 25 : 20);
+  const baseBiomass = aiData && aiData.attribution ? aiData.attribution.Biomass : (activeCity.name === 'Delhi' ? 15 : 5);
+  const baseDust = aiData && aiData.attribution ? aiData.attribution.Dust : 10;
+  
+  const pieData = [
+    { name: 'Traffic', value: baseTraffic, color: '#ef4444' },
+    { name: 'Industry', value: baseIndustry, color: '#8b5cf6' },
+    { name: 'Construction', value: baseConstruction, color: '#f59e0b' },
+    { name: 'Biomass', value: baseBiomass, color: '#10b981' },
+    { name: 'Dust', value: baseDust, color: '#64748b' }
+  ];
+
+  const barDataLength = timeRange === '7D' ? 7 : 30;
+  const barData = Array.from({ length: barDataLength }).map((_, i) => ({
+    day: `Day ${i + 1}`,
+    traffic: Math.floor(baseTraffic + Math.random() * 20 - 10),
+    industry: Math.floor(baseIndustry + Math.random() * 15 - 7),
+    construction: Math.floor(baseConstruction + Math.random() * 10 - 5),
+  }));
+
   return (
     <motion.div 
       variants={containerVariants}
@@ -24,7 +52,7 @@ export default function SourceAttribution() {
     >
       {/* Page Header */}
       <motion.div variants={itemVariants} className="mb-2">
-        <h2 className="font-headline-lg-mobile md:font-headline-lg text-[24px] md:text-[32px] font-bold text-on-surface">Source Attribution</h2>
+        <h2 className="font-headline-lg-mobile md:font-headline-lg text-[24px] md:text-[32px] font-bold text-on-surface">Source Attribution - {activeCity.name}</h2>
         <p className="font-data-mono text-data-mono text-on-surface-variant mt-2">AI-driven real-time analysis of primary pollution vectors.</p>
       </motion.div>
 
@@ -38,50 +66,57 @@ export default function SourceAttribution() {
               <p className="font-label-caps text-label-caps text-on-surface-variant mt-1">REAL-TIME APPORTIONMENT MODEL</p>
             </div>
             <div className="flex items-center gap-2 bg-surface-container-high px-3 py-1.5 rounded-full border border-white/5">
-              <div className="w-2 h-2 rounded-full bg-error shadow-[0_0_8px_rgba(255,180,171,0.8)] animate-pulse"></div>
-              <span className="font-data-mono text-data-mono text-on-surface text-sm">LIVE</span>
+              {aiLoading ? (
+                <>
+                  <div className="w-2 h-2 rounded-full bg-outline animate-ping"></div>
+                  <span className="font-data-mono text-data-mono text-on-surface text-sm">ANALYZING</span>
+                </>
+              ) : (
+                <>
+                  <div className="w-2 h-2 rounded-full bg-error shadow-[0_0_8px_rgba(255,180,171,0.8)] animate-pulse"></div>
+                  <span className="font-data-mono text-data-mono text-on-surface text-sm">LIVE</span>
+                </>
+              )}
             </div>
           </div>
-          <div className="flex-grow flex items-center justify-center z-10 relative">
+          <div className="flex-grow flex items-center justify-center z-10 relative gap-8">
             <div className="relative w-64 h-64">
-              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                <circle className="opacity-80 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]" cx="50" cy="50" fill="none" r="40" stroke="#ef4444" strokeDasharray="113.1 251.2" strokeWidth="12"></circle>
-                <circle className="opacity-80 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]" cx="50" cy="50" fill="none" r="40" stroke="#f59e0b" strokeDasharray="50.2 251.2" strokeDashoffset="-113.1" strokeWidth="12"></circle>
-                <circle className="opacity-80 drop-shadow-[0_0_8px_rgba(139,92,246,0.5)]" cx="50" cy="50" fill="none" r="40" stroke="#8b5cf6" strokeDasharray="37.7 251.2" strokeDashoffset="-163.3" strokeWidth="12"></circle>
-                <circle className="opacity-80 drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]" cx="50" cy="50" fill="none" r="40" stroke="#10b981" strokeDasharray="25.1 251.2" strokeDashoffset="-201" strokeWidth="12"></circle>
-                <circle className="opacity-80" cx="50" cy="50" fill="none" r="40" stroke="#64748b" strokeDasharray="25.1 251.2" strokeDashoffset="-226.1" strokeWidth="12"></circle>
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="font-display-lg text-[48px] font-bold text-on-surface">45%</span>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={70}
+                    outerRadius={100}
+                    paddingAngle={5}
+                    dataKey="value"
+                    stroke="none"
+                    animationDuration={1500}
+                  >
+                    {pieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} style={{ filter: `drop-shadow(0px 0px 8px ${entry.color}80)` }} />
+                    ))}
+                  </Pie>
+                  <Tooltip 
+                    contentStyle={{ backgroundColor: '#1e2024', borderColor: '#333539', borderRadius: '8px' }}
+                    itemStyle={{ fontFamily: 'JetBrains Mono', fontSize: '12px' }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span className="font-display-lg text-[48px] font-bold text-on-surface">{baseTraffic}%</span>
                 <span className="font-label-caps text-label-caps text-error">TRAFFIC</span>
               </div>
             </div>
-            <div className="ml-12 flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_5px_rgba(239,68,68,0.8)]"></div>
-                <span className="font-data-mono text-data-mono text-on-surface w-24">Traffic</span>
-                <span className="font-data-mono text-data-mono text-on-surface-variant text-right">45%</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_5px_rgba(245,158,11,0.8)]"></div>
-                <span className="font-data-mono text-data-mono text-on-surface w-24">Construction</span>
-                <span className="font-data-mono text-data-mono text-on-surface-variant text-right">20%</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-violet-500 shadow-[0_0_5px_rgba(139,92,246,0.8)]"></div>
-                <span className="font-data-mono text-data-mono text-on-surface w-24">Industry</span>
-                <span className="font-data-mono text-data-mono text-on-surface-variant text-right">15%</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.8)]"></div>
-                <span className="font-data-mono text-data-mono text-on-surface w-24">Biomass</span>
-                <span className="font-data-mono text-data-mono text-on-surface-variant text-right">10%</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-slate-500"></div>
-                <span className="font-data-mono text-data-mono text-on-surface w-24">Dust</span>
-                <span className="font-data-mono text-data-mono text-on-surface-variant text-right">10%</span>
-              </div>
+            <div className="flex flex-col gap-4">
+              {pieData.map((entry, idx) => (
+                <div key={idx} className="flex items-center gap-3">
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color, boxShadow: `0 0 5px ${entry.color}80` }}></div>
+                  <span className="font-data-mono text-data-mono text-on-surface w-24">{entry.name}</span>
+                  <span className="font-data-mono text-data-mono text-on-surface-variant text-right">{entry.value}%</span>
+                </div>
+              ))}
             </div>
           </div>
         </motion.div>
@@ -107,12 +142,20 @@ export default function SourceAttribution() {
               Model consensus derived from 450+ sensor nodes and satellite telemetry. High certainty in traffic spike correlation.
             </p>
           </div>
-          <button className="w-full bg-surface-container border border-primary/30 rounded-xl p-4 flex items-center justify-between hover:bg-surface-container-high transition-colors group">
+          <button 
+            onClick={() => fetchAiData(activeCity.name)}
+            disabled={aiLoading}
+            className="w-full bg-surface-container border border-primary/30 rounded-xl p-4 flex items-center justify-between hover:bg-surface-container-high transition-colors group disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             <div className="flex flex-col text-left">
-              <span className="font-data-mono text-data-mono font-bold text-primary group-hover:text-secondary transition-colors">Run Deep Analysis</span>
+              <span className="font-data-mono text-data-mono font-bold text-primary group-hover:text-secondary transition-colors">
+                {aiLoading ? 'Running Analysis...' : 'Run Deep Analysis'}
+              </span>
               <span className="font-label-caps text-label-caps text-on-surface-variant mt-1">COMPUTE INTENSIVE</span>
             </div>
-            <span className="material-symbols-outlined text-primary group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            <span className={`material-symbols-outlined text-primary group-hover:translate-x-1 transition-transform ${aiLoading ? 'animate-spin' : ''}`}>
+              {aiLoading ? 'refresh' : 'arrow_forward'}
+            </span>
           </button>
         </motion.div>
       </div>
@@ -122,38 +165,28 @@ export default function SourceAttribution() {
         <motion.div variants={itemVariants} className="col-span-1 md:col-span-8 glass-card bg-surface-container/40 rounded-xl p-6 relative overflow-hidden h-[300px] flex flex-col">
           <div className="absolute inset-0 bg-gradient-to-tl from-white/5 to-transparent pointer-events-none"></div>
           <div className="flex justify-between items-center mb-4 z-10">
-            <h3 className="font-headline-lg text-[24px] font-bold text-on-surface">30-Day Sector Trends</h3>
+            <h3 className="font-headline-lg text-[24px] font-bold text-on-surface">Sector Trends</h3>
             <div className="flex gap-2">
-              <span className="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-caps text-xs border border-white/5 cursor-pointer hover:text-on-surface">7D</span>
-              <span className="px-2 py-1 rounded bg-primary/20 text-primary font-label-caps text-xs border border-primary/30 cursor-pointer">30D</span>
+              <button onClick={() => setTimeRange('7D')} className={`px-2 py-1 rounded font-label-caps text-xs border cursor-pointer transition-colors ${timeRange === '7D' ? 'bg-primary/20 text-primary border-primary/30' : 'bg-surface-container text-on-surface-variant border-white/5 hover:text-on-surface'}`}>7D</button>
+              <button onClick={() => setTimeRange('30D')} className={`px-2 py-1 rounded font-label-caps text-xs border cursor-pointer transition-colors ${timeRange === '30D' ? 'bg-primary/20 text-primary border-primary/30' : 'bg-surface-container text-on-surface-variant border-white/5 hover:text-on-surface'}`}>30D</button>
             </div>
           </div>
-          <div className="flex-grow w-full relative z-10 flex items-end justify-between px-2 pb-6">
-            <div className="w-full h-full border-b border-white/10 border-l relative flex items-end justify-around pt-4">
-              <div className="absolute left-[-24px] bottom-0 font-label-caps text-[9px] text-on-surface-variant">0</div>
-              <div className="absolute left-[-24px] top-1/2 font-label-caps text-[9px] text-on-surface-variant">50</div>
-              <div className="absolute left-[-28px] top-0 font-label-caps text-[9px] text-on-surface-variant">100</div>
-              <div className="absolute w-full border-t border-white/5 top-1/2 left-0"></div>
-              <div className="absolute w-full border-t border-white/5 top-0 left-0"></div>
-              
-              <div className="w-3 h-[40%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              <div className="w-3 h-[45%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              <div className="w-3 h-[30%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              <div className="w-3 h-[60%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors shadow-[0_0_10px_rgba(239,68,68,0.5)]"></div>
-              <div className="w-3 h-[55%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              <div className="w-3 h-[70%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              <div className="w-3 h-[85%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors shadow-[0_0_15px_rgba(239,68,68,0.8)] border border-red-300 relative group">
-                <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-surface border border-white/10 px-2 py-1 rounded font-data-mono text-[10px] hidden group-hover:block whitespace-nowrap z-20">Peak: Traffic</div>
-              </div>
-              <div className="w-3 h-[65%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              <div className="w-3 h-[50%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              <div className="w-3 h-[40%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              <div className="w-3 h-[45%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              <div className="w-3 h-[35%] bg-red-500/80 rounded-t hover:bg-red-400 transition-colors"></div>
-              
-              <div className="absolute bottom-[-20px] left-0 font-label-caps text-[9px] text-on-surface-variant">Day 1</div>
-              <div className="absolute bottom-[-20px] right-0 font-label-caps text-[9px] text-on-surface-variant">Day 30</div>
-            </div>
+          <div className="flex-grow w-full relative z-10 mt-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={barData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#333539" vertical={false} />
+                <XAxis dataKey="day" stroke="#bec8d2" fontSize={10} tickLine={false} axisLine={false} />
+                <YAxis stroke="#bec8d2" fontSize={10} tickLine={false} axisLine={false} />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: '#1e2024', borderColor: '#333539', borderRadius: '8px' }}
+                  itemStyle={{ fontFamily: 'JetBrains Mono', fontSize: '12px' }}
+                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                />
+                <Bar dataKey="traffic" stackId="a" fill="#ef4444" animationDuration={1000} />
+                <Bar dataKey="industry" stackId="a" fill="#8b5cf6" animationDuration={1000} />
+                <Bar dataKey="construction" stackId="a" fill="#f59e0b" animationDuration={1000} radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </motion.div>
 
