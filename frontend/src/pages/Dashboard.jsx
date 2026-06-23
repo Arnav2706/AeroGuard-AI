@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useCity } from '../context/CityContext';
+import ChatBot from '../components/ChatBot';
 
 const generateChartData = (cityName, range) => {
   const points = range === '1D' ? 7 : range === '7D' ? 7 : 15;
@@ -212,50 +213,9 @@ export default function Dashboard() {
             </ul>
           </motion.div>
 
-          <motion.div variants={itemVariants} className="glass-card rounded-xl p-5 flex flex-col gap-4 flex-grow">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">psychology</span>
-                <h3 className="font-body-md text-body-md font-bold text-on-surface uppercase tracking-wider text-sm">Gemini AI Insights</h3>
-              </div>
-              {aiLoading ? (
-                <span className="bg-surface-container text-on-surface-variant text-[10px] px-2 py-0.5 rounded-full font-data-mono animate-pulse">ANALYZING...</span>
-              ) : (
-                <span className="bg-primary/20 text-primary text-[10px] px-2 py-0.5 rounded-full font-data-mono">LIVE</span>
-              )}
-            </div>
-            
-            <div className="flex flex-col gap-3 overflow-y-auto max-h-[300px] pr-2 custom-scrollbar">
-              {aiData ? (
-                <>
-                  <div className="p-3 rounded bg-surface-container/50 border-l-2 border-primary hover:bg-surface-container-high transition-colors">
-                    <div className="flex justify-between items-start mb-1">
-                      <span className="font-data-mono text-[11px] text-primary font-bold">CITIZEN ADVISORY</span>
-                      <span className="font-data-mono text-[10px] text-on-surface-variant">Now</span>
-                    </div>
-                    <p className="font-body-md text-sm text-on-surface leading-tight">
-                      {aiData.advisories && aiData.advisories.length > 0 ? aiData.advisories[0] : (aiData.advisory || 'No advisory available.')}
-                    </p>
-                  </div>
-                  
-                  {aiData.recommendations && aiData.recommendations.slice(0, 2).map((rec, i) => (
-                    <div key={i} className={`p-3 rounded bg-surface-container/50 border-l-2 ${i === 0 ? 'border-error' : 'border-secondary'} hover:bg-surface-container-high transition-colors`}>
-                      <div className="flex justify-between items-start mb-1">
-                        <span className={`font-data-mono text-[11px] font-bold ${i === 0 ? 'text-error' : 'text-secondary'}`}>ENFORCEMENT REC</span>
-                      </div>
-                      <p className="font-body-md text-sm text-on-surface leading-tight">{rec}</p>
-                    </div>
-                  ))}
-                </>
-              ) : (
-                <div className="p-3 text-center text-on-surface-variant font-data-mono text-xs opacity-50 my-auto">
-                  {aiLoading ? 'Gemini 2.5 Flash is analyzing urban data...' : 'No AI data available.'}
-                </div>
-              )}
-            </div>
-          </motion.div>
         </div>
       </div>
+      <ChatBot />
     </motion.div>
   );
 }

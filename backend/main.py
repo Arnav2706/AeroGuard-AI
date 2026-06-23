@@ -22,6 +22,7 @@ app.add_middleware(
 class ChatRequest(BaseModel):
     city_id: str
     question: str
+    language: str = "English"
 
 @app.get("/")
 def read_root():
@@ -54,7 +55,7 @@ def chat_endpoint(req: ChatRequest):
     RAG Chatbot Endpoint.
     """
     try:
-        response = get_rag_response(req.city_id, req.question)
+        response = get_rag_response(req.city_id, req.question, req.language)
         return {
             "status": "success",
             "answer": response

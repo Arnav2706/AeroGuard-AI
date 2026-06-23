@@ -2,7 +2,7 @@ import React from 'react';
 import { useCity } from '../context/CityContext';
 
 export default function TopNav() {
-  const { activeCity, setActiveCity, cities, language, setLanguage } = useCity();
+  const { activeCity, setActiveCity, cities } = useCity();
 
   return (
     <header className="hidden md:flex fixed top-4 left-[300px] right-6 h-command-bar-height rounded-full bg-surface-container-low/80 backdrop-blur-md border border-white/10 shadow-lg items-center justify-between px-6 z-40">
@@ -32,15 +32,7 @@ export default function TopNav() {
         ))}
       </div>
       <div className="flex items-center gap-4">
-        <select 
-          value={language} 
-          onChange={(e) => setLanguage(e.target.value)}
-          className="bg-surface-container border border-white/10 rounded px-2 py-1 text-data-mono font-data-mono text-sm text-on-surface hover:border-primary/50 outline-none transition-colors"
-        >
-          <option value="English">EN</option>
-          <option value="Hindi">HI</option>
-          <option value="Tamil">TA</option>
-        </select>
+
         <button className="text-on-surface-variant hover:text-primary transition-all">
           <span className="material-symbols-outlined">notifications</span>
         </button>

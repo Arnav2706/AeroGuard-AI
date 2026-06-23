@@ -217,8 +217,8 @@ def run_air_quality_agents(city_id: str, profile: str = "General Public", langua
     )
     return agent_runner.invoke(initial_state)
 
-def get_rag_response(city_id: str, question: str) -> str:
-    """Real RAG Agent response using Gemini."""
+def get_rag_response(city_id: str, question: str, language: str = "English") -> str:
+    """Real RAG Agent response using AI."""
     if not client:
         return f"System offline. Cannot process: {question}"
         
@@ -226,7 +226,9 @@ def get_rag_response(city_id: str, question: str) -> str:
     You are AeroGuard AI, an Environmental Intelligence Assistant for {city_id}.
     Answer the user's question about air quality, pollution, or climate interventions for {city_id}.
     User Question: {question}
+    Format the output nicely using Markdown syntax (e.g. bolding, bullet points, headers).
     Keep it concise, professional, and actionable.
+    IMPORTANT: You must respond entirely in the following language: {language}.
     """
     
     response = client.models.generate_content(
